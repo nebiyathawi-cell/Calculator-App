@@ -1,17 +1,16 @@
 
+import ThemeSwitcher from "./components/ThemeSwitcher";
 import  { CalculatorProvider } from "./context/CalculatorProvider";
-import Calculator from "./components/Calculator";
+ import Calculator from "./components/Calculator";
 
 
 function App(){
   return(
     <CalculatorProvider>
 <main>
-      
-     
-    <Calculator />
-      
-    </main>
+<ThemeSwitcher />
+<Calculator />
+</main>
 
 
     </CalculatorProvider>
