@@ -1,0 +1,18 @@
+import { createContext, useContext } from "react";
+
+type Theme = "theme-1" | "theme-2" | "theme-3";
+type CalculatorContextType = {
+  theme: Theme;
+  setTheme: (theme: Theme) => void;
+};
+const CalculatorContext = createContext<CalculatorContextType | null>(null);
+
+function useCalculator() {
+  const context = useContext(CalculatorContext);
+  if (context === null) {
+    throw new Error("useCalculator must be used inside CalculatorProvider");
+  }
+  return context;
+}
+export { CalculatorContext, useCalculator };
+export type { Theme, CalculatorContextType };
