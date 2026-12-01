@@ -7,7 +7,8 @@ type CalculatorProviderProps = {
 
 function CalculatorProvider({ children }: CalculatorProviderProps) {
   const [theme, setTheme] = useState<Theme>("theme-1");
-  const value = { theme, setTheme };
+  const [currentInput, setCurrentInput] = useState("0");
+  const value = { theme, setTheme, currentInput, setCurrentInput };
 
   return (
     <CalculatorContext.Provider value={value}>

@@ -1,9 +1,10 @@
 
-
+import { useCalculator } from "../context/CalculatorContext";
 function Display() {
+  const { currentInput } = useCalculator();
   return (
     <div className="display">
-      <p>0</p>
+      <p>{ currentInput }</p>
     </div>
   );
 }
