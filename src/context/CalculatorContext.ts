@@ -1,13 +1,25 @@
 import { createContext, useContext } from "react";
 
 type Theme = "theme-1" | "theme-2" | "theme-3";
+type Calculation = {
+  expression: string;
+  result: string;
+};
 
 type CalculatorContextType = {
   theme: Theme;
   setTheme: (theme: Theme) => void;
   currentInput: string;
   setCurrentInput: (input: string) => void;
+  previousInput: string;
+  setPreviousInput: (input: string) => void;
+
+  operator: Operator;
+  setOperator: (operator: Operator) => void;
+  history: Calculation[];
+setHistory: (history: Calculation[]) => void;
 };
+type Operator = "+" | "-" | "/" | "x" | null;
 const CalculatorContext = createContext<CalculatorContextType | null>(null);
 
 function useCalculator() {
@@ -19,4 +31,9 @@ function useCalculator() {
   return context;
 }
 export { CalculatorContext, useCalculator };
-export type { Theme, CalculatorContextType };
+export type {
+  Theme,
+  CalculatorContextType,
+  Operator,
+  Calculation,
+};
