@@ -2,7 +2,7 @@ import { useCalculator } from "../context/CalculatorContext";
 
 function History() {
 
-const { history, setHistory } = useCalculator();
+const { history,  } = useCalculator();
   return (
     <section className="history">
         
