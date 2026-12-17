@@ -1,75 +1,134 @@
-# React + TypeScript + Vite
+Calculator Pro
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A modern, responsive calculator built with React, TypeScript, and Tailwind CSS. Calculator Pro provides essential mathematical operations, three customizable themes, keyboard support, and calculation history.
 
-Currently, two official plugins are available:
+✨ Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+➕ Basic arithmetic operations (Addition, Subtraction, Multiplication, Division)
 
-## React Compiler
+🔢 Decimal calculations
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+📊 Percentage calculations
 
-## Expanding the ESLint configuration
+➖ Positive/Negative number toggle
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+⌫ Delete and Reset functionality
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+🎨 Three customizable themes
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+⌨️ Keyboard support
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+📜 Calculation history
 
-```
+💾 History saved using Local Storage
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+📱 Responsive design for mobile and desktop
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+⚠️ Division-by-zero error handling
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
 
-```
+🛠️ Built With
+
+React 19
+
+TypeScript
+
+Tailwind CSS v4
+
+Vite
+
+React Context API
+
+Browser Local Storage
+
+
+🎨 Themes
+
+Calculator Pro includes three visual themes:
+
+Theme 1: Dark Blue
+
+Theme 2: Light
+
+Theme 3: Dark Purple
+
+
+⌨️ Keyboard Shortcuts
+
+Key	Action
+
+0–9	Enter numbers
++	Addition
+-	Subtraction
+*	Multiplication
+/	Division
+Enter	Calculate
+Backspace	Delete
+Escape	Reset
+%	Percentage
+
+
+🚀 Getting Started
+
+Clone the repository:
+
+git clone YOUR_REPOSITORY_URL
+
+Navigate to the project:
+
+cd calculator-app-main
+
+Install dependencies:
+
+npm install
+
+Start the development server:
+
+npm run dev
+
+📂 Project Structure
+
+src/
+├── components/
+│   ├── Calculator.tsx
+│   ├── Display.tsx
+│   ├── Keypad.tsx
+│   ├── History.tsx
+│   └── ThemeSwitcher.tsx
+│
+├── context/
+│   ├── CalculatorContext.ts
+│   └── CalculatorProvider.tsx
+│
+├── App.tsx
+├── index.css
+└── main.tsx
+
+📚 What I Learned
+
+Managing global state using React Context API.
+
+Creating reusable React components.
+
+Working with TypeScript types.
+
+Implementing custom themes with CSS.
+
+Handling keyboard events in React.
+
+Using Local Storage to persist application data.
+
+Building responsive interfaces with Tailwind CSS.
+
+
+👩‍💻 Author
+
+Nebiyat Hawi
+
+GitHub: @nebiyathawi-cell
+
+🙏 Acknowledgements
+
+Inspired by the Frontend Mentor Calculator App Challenge.
+
+
