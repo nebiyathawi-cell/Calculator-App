@@ -1,4 +1,5 @@
 import { useState, useEffect, type ReactNode } from "react";
+
 import {
   CalculatorContext,
   type Theme,
@@ -10,15 +11,34 @@ type CalculatorProviderProps = {
   children: ReactNode;
 };
 
-function CalculatorProvider({ children }: CalculatorProviderProps) {
-  const [history, setHistory] = useState<Calculation[]>(() => {
-  const saved = localStorage.getItem("calculator-history");
-  return saved ? JSON.parse(saved) : [];
-});
+function CalculatorProvider({
+  children,
+}: CalculatorProviderProps) {
   const [theme, setTheme] = useState<Theme>("theme-1");
+
   const [currentInput, setCurrentInput] = useState("0");
+
   const [previousInput, setPreviousInput] = useState("0");
+
   const [operator, setOperator] = useState<Operator>(null);
+
+  const [history, setHistory] = useState<Calculation[]>(() => {
+    try {
+      const saved = localStorage.getItem("calculator-history");
+
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    localStorage.setItem(
+      "calculator-history",
+      JSON.stringify(history)
+    );
+  }, [history]);
+
   const value = {
     theme,
     setTheme,
@@ -31,9 +51,7 @@ function CalculatorProvider({ children }: CalculatorProviderProps) {
     history,
     setHistory,
   };
-useEffect(() => {
-  localStorage.setItem("calculator-history", JSON.stringify(history));
-}, [history]);
+
   return (
     <CalculatorContext.Provider value={value}>
       {children}

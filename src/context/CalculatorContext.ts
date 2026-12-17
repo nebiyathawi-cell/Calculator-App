@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { Dispatch, SetStateAction } from "react";
 
 type Theme = "theme-1" | "theme-2" | "theme-3";
 type Calculation = {
@@ -17,7 +18,7 @@ type CalculatorContextType = {
   operator: Operator;
   setOperator: (operator: Operator) => void;
   history: Calculation[];
-setHistory: (history: Calculation[]) => void;
+  setHistory: Dispatch<SetStateAction<Calculation[]>>;
 };
 type Operator = "+" | "-" | "/" | "x" | null;
 const CalculatorContext = createContext<CalculatorContextType | null>(null);
@@ -31,9 +32,4 @@ function useCalculator() {
   return context;
 }
 export { CalculatorContext, useCalculator };
-export type {
-  Theme,
-  CalculatorContextType,
-  Operator,
-  Calculation,
-};
+export type { Theme, CalculatorContextType, Operator, Calculation };

@@ -1,21 +1,15 @@
 
-import ThemeSwitcher from "./components/ThemeSwitcher";
-import  { CalculatorProvider } from "./context/CalculatorProvider";
- import Calculator from "./components/Calculator";
+import Calculator from "./components/Calculator";
+import { CalculatorProvider } from "./context/CalculatorProvider";
 
-
-function App(){
-  return(
+function App() {
+  return (
     <CalculatorProvider>
-<main>
-<ThemeSwitcher />
-<Calculator />
-</main>
-
-
+      <div className="min-h-screen w-full px-4 py-6 sm:px-6 sm:py-12">
+        <Calculator />
+      </div>
     </CalculatorProvider>
-    
-  )
-  
+  );
 }
-export default App
+
+export default App;

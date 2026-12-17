@@ -1,158 +1,296 @@
-import { useCalculator } from "../context/CalculatorContext";
-import type { Operator } from "../context/CalculatorContext";
+
 import { useEffect, useState } from "react";
 
-function Keypad(){
-const [waitingForNextInput, setWaitingForNextInput] = useState(false);
-const {
-  currentInput,
-  setCurrentInput,
-  previousInput,
-  setPreviousInput,
-  operator,
-  setOperator,
-  history,setHistory,
-} = useCalculator();
+import {
+  useCalculator,
+  type Operator,
+} from "../context/CalculatorContext";
 
+function Keypad() {
+  const {
+    currentInput,
+    setCurrentInput,
+    previousInput,
+    setPreviousInput,
+    operator,
+    setOperator,
+    setHistory,
+  } = useCalculator();
 
- function handleNumberClick(number: string) {
-  if (waitingForNextInput) {
-    setCurrentInput(number);
-    setWaitingForNextInput(false);
-    return;
+  const [waitingForNextInput, setWaitingForNextInput] =
+    useState(false);
+
+  const buttonBase =
+    "min-h-11 rounded-xl border border-transparent py-2 text-lg font-bold shadow-md transition-all duration-150 active:translate-y-1";
+
+  function handleNumberClick(number: string) {
+    if (currentInput === "Cannot divide by zero") {
+      setCurrentInput(number);
+      setWaitingForNextInput(false);
+      return;
+    }
+
+    if (waitingForNextInput) {
+      setCurrentInput(number);
+      setWaitingForNextInput(false);
+      return;
+    }
+
+    setCurrentInput(
+      currentInput === "0" ? number : currentInput + number
+    );
   }
 
-  setCurrentInput(currentInput === "0" ? number : currentInput + number);
-}
+  function handleDecimal() {
+    if (currentInput === "Cannot divide by zero") return;
 
-  function handleDecimalClick() {
-  if (!currentInput.includes(".")) {
-    setCurrentInput(currentInput + ".");
-  }
-}
- function handleDelete() {
-  setCurrentInput(
-    currentInput.length === 1 ? "0" : currentInput.slice(0, -1)
-  );
-}
-function handleToggleSign() {
-  setCurrentInput(String(Number(currentInput) * -1));
-}
-function handleCalculate() {
-  const first = Number(previousInput);
-  const second = Number(currentInput);
+    if (waitingForNextInput) {
+      setCurrentInput("0.");
+      setWaitingForNextInput(false);
+      return;
+    }
 
-  if (operator === "/" && second === 0) {
-    setCurrentInput("Cannot divide by zero");
-    return;
-  }
-
-  if (operator === null) return;
-
-  let result = 0;
-
-  switch (operator) {
-    case "+":
-      result = first + second;
-      break;
-    case "-":
-      result = first - second;
-      break;
-    case "x":
-      result = first * second;
-      break;
-    case "/":
-      result = first / second;
-      break;
-  }
-setHistory([
-  ...history,
-  {
-    expression: `${previousInput} ${operator} ${currentInput}`,
-    result: String(result),
-  },
-]);
-  setCurrentInput(String(result));
-  setPreviousInput("0");
-  setOperator(null);
-}
-function handlePercentage() {
-  setCurrentInput(String(Number(currentInput) / 100));
-}
-  function handleReset() {
-  setCurrentInput("0");
-  setPreviousInput("0");
-  setOperator(null);
-
-  }
- function handleOperatorClick(selectedOperator: Operator) {
-  setPreviousInput(currentInput);
-  setOperator(selectedOperator);
-  setWaitingForNextInput(true);
-}
-useEffect(() => {
-  function handleKeyDown(event: KeyboardEvent) {
-    const key = event.key;
-
-    if (/^[0-9]$/.test(key)) {
-      handleNumberClick(key);
-    } else if (key === "+") {
-      handleOperatorClick("+");
-    } else if (key === "-") {
-      handleOperatorClick("-");
-    } else if (key === "*") {
-      handleOperatorClick("x");
-    } else if (key === "/") {
-      handleOperatorClick("/");
-    } else if (key === "Enter" || key === "=") {
-      event.preventDefault();
-      handleCalculate();
-    } else if (key === "Backspace") {
-      handleDelete();
-    } else if (key === "Escape") {
-      handleReset();
-    } else if (key === ".") {
-      handleDecimalClick();
+    if (!currentInput.includes(".")) {
+      setCurrentInput(currentInput + ".");
     }
   }
 
-  window.addEventListener("keydown", handleKeyDown);
+  function handleDelete() {
+    if (waitingForNextInput) return;
 
-  return () => {
-    window.removeEventListener("keydown", handleKeyDown);
-  };
-}, [currentInput, previousInput, operator]);
+    if (
+      currentInput.length <= 1 ||
+      currentInput === "Cannot divide by zero"
+    ) {
+      setCurrentInput("0");
+      return;
+    }
+
+    setCurrentInput(currentInput.slice(0, -1));
+  }
+
+  function handleReset() {
+    setCurrentInput("0");
+    setPreviousInput("0");
+    setOperator(null);
+    setWaitingForNextInput(false);
+  }
+
+  function handleOperatorClick(selectedOperator: Operator) {
+    if (currentInput === "Cannot divide by zero") return;
+
+    if (operator !== null && !waitingForNextInput) {
+      handleCalculate();
+    } else {
+      setPreviousInput(currentInput);
+    }
+
+    setOperator(selectedOperator);
+    setWaitingForNextInput(true);
+  }
+
+  function handleCalculate() {
+    if (operator === null || waitingForNextInput) return;
+
+    const first = Number(previousInput);
+    const second = Number(currentInput);
+
+    if (operator === "/" && second === 0) {
+      setCurrentInput("Cannot divide by zero");
+      setOperator(null);
+      setPreviousInput("0");
+      setWaitingForNextInput(true);
+      return;
+    }
+
+    let result: number;
+
+    switch (operator) {
+      case "+":
+        result = first + second;
+        break;
+      case "-":
+        result = first - second;
+        break;
+      case "x":
+        result = first * second;
+        break;
+      case "/":
+        result = first / second;
+        break;
+      default:
+        return;
+    }
+
+    const formattedResult = String(
+      Number(result.toPrecision(12))
+    );
+
+    setHistory((prev) => [
+      {
+        expression: `${previousInput} ${operator} ${currentInput}`,
+        result: formattedResult,
+      },
+      ...prev,
+    ]);
+
+    setCurrentInput(formattedResult);
+    setPreviousInput("0");
+    setOperator(null);
+    setWaitingForNextInput(true);
+  }
+
+  function handlePercentage() {
+    if (currentInput === "Cannot divide by zero") return;
+
+    const result = Number(currentInput) / 100;
+
+    setCurrentInput(String(result));
+    setWaitingForNextInput(false);
+  }
+
+  function handleSignToggle() {
+    if (
+      currentInput === "0" ||
+      currentInput === "Cannot divide by zero"
+    ) {
+      return;
+    }
+
+    setCurrentInput(
+      currentInput.startsWith("-")
+        ? currentInput.slice(1)
+        : "-" + currentInput
+    );
+  }
+
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      const key = event.key;
+
+      if (/^[0-9]$/.test(key)) {
+        handleNumberClick(key);
+      } else if (key === ".") {
+        handleDecimal();
+      } else if (key === "+") {
+        handleOperatorClick("+");
+      } else if (key === "-") {
+        handleOperatorClick("-");
+      } else if (key === "*") {
+        handleOperatorClick("x");
+      } else if (key === "/") {
+        event.preventDefault();
+        handleOperatorClick("/");
+      } else if (key === "Enter" || key === "=") {
+        event.preventDefault();
+        handleCalculate();
+      } else if (key === "Backspace") {
+        handleDelete();
+      } else if (key === "Escape") {
+        handleReset();
+      } else if (key === "%") {
+        handlePercentage();
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  });
+
+  const numberButton = (number: string) => (
+    <button
+      key={number}
+      type="button"
+      onClick={() => handleNumberClick(number)}
+      className={`${buttonBase} key-number`}
+    >
+      {number}
+    </button>
+  );
+
+  const operatorButton = (
+    label: string,
+    value: Operator
+  ) => (
+    <button
+      key={label}
+      type="button"
+      onClick={() => handleOperatorClick(value)}
+      className={`${buttonBase} key-number`}
+    >
+      {label}
+    </button>
+  );
 
   return (
-    <div>
-      <div className="keypad">
-        <button onClick={() => handleNumberClick("7")}>7</button>
+    <div className="calculator-keypad grid grid-cols-4 gap-3 rounded-xl p-4">
+      <button
+        type="button"
+        onClick={handleReset}
+        className={`${buttonBase} key-action col-span-2`}
+      >
+        RESET
+      </button>
 
-        <button onClick={() => handleNumberClick("8")}>8</button>
-        <button onClick={() => handleNumberClick("9")}>9</button>
-        <button onClick={handleDelete}>DEL</button>
+      <button
+        type="button"
+        onClick={handleDelete}
+        className={`${buttonBase} key-action`}
+      >
+        DEL
+      </button>
 
-        <button onClick={() => handleNumberClick("4")}>4</button>
-        <button onClick={() => handleNumberClick("5")}>5</button>
+      <button
+        type="button"
+        onClick={handlePercentage}
+        className={`${buttonBase} key-action`}
+      >
+        %
+      </button>
 
-        <button onClick={() => handleNumberClick("6")}>6</button>
-        <button onClick={() => handleOperatorClick("+")}>+</button>
+      {numberButton("7")}
+      {numberButton("8")}
+      {numberButton("9")}
+      {operatorButton("÷", "/")}
 
-        <button onClick={() => handleNumberClick("1")}>1</button>
-        <button onClick={() => handleNumberClick("2")}>2</button>
-        <button onClick={() => handleNumberClick("3")}>3</button>
-        <button onClick={() => handleOperatorClick("-")}>-</button>
+      {numberButton("4")}
+      {numberButton("5")}
+      {numberButton("6")}
+      {operatorButton("×", "x")}
 
-        <button onClick={handleDecimalClick}>.</button>
-        <button onClick={() => handleNumberClick("0")}>0</button>
-        <button onClick={() => handleOperatorClick("/")}>/</button>
-        <button onClick={() => handleOperatorClick("x")}>x</button>
+      {numberButton("1")}
+      {numberButton("2")}
+      {numberButton("3")}
+      {operatorButton("−", "-")}
 
-        <button onClick={handleReset}>RESET</button>
-        <button onClick={handleCalculate}>=</button>
-        <button onClick={handlePercentage}>%</button>
-        <button onClick={handleToggleSign}>+/-</button>
-      </div>
+      <button
+        type="button"
+        onClick={handleSignToggle}
+        className={`${buttonBase} key-action`}
+      >
+        ±
+      </button>
+
+      {numberButton("0")}
+
+      <button
+        type="button"
+        onClick={handleDecimal}
+        className={`${buttonBase} key-number`}
+      >
+        .
+      </button>
+ {operatorButton("+", "+")}
+      <button
+        type="button"
+        onClick={handleCalculate}
+        className={`${buttonBase} key-equal`}
+      >
+        =
+      </button>
     </div>
   );
 }
